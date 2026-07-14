@@ -1,0 +1,148 @@
+import { useState } from "react";
+import logo from "../assets/athar_logo.png";
+import manbar from "../assets/manbar_logo.png";
+
+function Navbar({ 
+  onHomeClick, 
+  onLoginClick,
+  onRegisterClick, 
+  onAboutAtharClick,
+  onAboutManbarClick,
+  onAgendaClick,
+  onFaqClick,
+  user,
+  onLogout,
+  regStatus,
+}) {
+
+const [menuOpen, setMenuOpen] = useState(false);
+
+const links = [
+  { name: "الرئيسية",        action: onHomeClick },
+  { name: "عن أثر",          action: onAboutAtharClick },
+  { name: "عن منبر",         action: onAboutManbarClick },
+  { name: "أجندة المسابقة",  action: onAgendaClick },
+  { name: "الأسئلة المتكررة", action: onFaqClick },
+];
+
+const closeMenu = () => setMenuOpen(false);
+
+return (
+<header className="fixed top-0 inset-x-0 z-50 px-3 pt-3">
+  <div className="max-w-7xl mx-auto bg-white/95 backdrop-blur rounded-2xl shadow-lg px-6 py-3 flex flex-col">
+    <div className="flex items-center justify-between">
+      <div className="flex items-center gap-3">
+        <button onClick={onHomeClick} className="cursor-pointer">
+          <img src={logo} alt="athar" className="h-9" />
+        </button>
+      </div>
+
+      <nav className="hidden lg:flex gap-2 bg-[#fbfaf7] rounded-full p-2">
+        {links.map((link, i) => (
+          <button
+            key={i}
+            onClick={link.action}
+            className="nav-link px-4 py-2 rounded-full font-bold transition text-[#0f4357] hover:bg-white"
+          >
+            {link.name}
+          </button>
+        ))}
+      </nav>
+
+      <div className="flex items-center gap-3">
+        {user ? (
+          <>
+            <span className="hidden md:block text-sm font-bold text-[#0f4357]">
+              مرحباً، {user.firstName}
+            </span>
+            <button
+              onClick={onLogout}
+              className="hidden md:block border border-[#d8a42b] text-[#d8a42b] px-5 py-2 rounded-full font-bold hover:bg-[#d8a42b] hover:text-white transition cursor-pointer"
+            >
+              تسجيل الخروج
+            </button>
+          </>
+        ) : (
+          <>
+            {regStatus !== "closed" && (
+              <button
+                onClick={onRegisterClick}
+                className="hidden md:block bg-[#d8a42b] text-white px-5 py-2 rounded-full font-bold hover:bg-[#c49322] transition cursor-pointer"
+              >
+                سجل الآن
+              </button>
+            )}
+            <button
+              onClick={onLoginClick}
+              className="hidden md:block text-[#0f4357] font-bold hover:text-[#d8a42b] transition cursor-pointer"
+            >
+              تسجيل الدخول
+            </button>
+          </>
+        )}
+
+        {/* Mobile hamburger */}
+        <button
+          onClick={() => setMenuOpen(prev => !prev)}
+          className="lg:hidden flex flex-col gap-1.5 p-2 rounded-lg hover:bg-gray-100 transition cursor-pointer"
+          aria-label="القائمة"
+        >
+          <span className={`block h-0.5 w-5 bg-[#0f4357] transition-all ${menuOpen ? "rotate-45 translate-y-2" : ""}`} />
+          <span className={`block h-0.5 w-5 bg-[#0f4357] transition-all ${menuOpen ? "opacity-0" : ""}`} />
+          <span className={`block h-0.5 w-5 bg-[#0f4357] transition-all ${menuOpen ? "-rotate-45 -translate-y-2" : ""}`} />
+        </button>
+
+        <img src={manbar} alt="manbar" className="h-10" />
+      </div>
+    </div>
+
+    {/* Mobile dropdown menu */}
+    {menuOpen && (
+      <div className="lg:hidden mt-3 pb-3 border-t border-gray-100 pt-3 flex flex-col gap-2" dir="rtl">
+        {links.map((link, i) => (
+          <button
+            key={i}
+            onClick={() => { link.action?.(); closeMenu(); }}
+            className="text-right px-3 py-2 rounded-xl font-bold text-[#0f4357] hover:bg-[#fbfaf7] transition text-sm cursor-pointer"
+          >
+            {link.name}
+          </button>
+        ))}
+        <div className="border-t border-gray-100 mt-1 pt-2 flex flex-col gap-2">
+          {user ? (
+            <>
+              <span className="px-3 text-sm font-bold text-[#0f4357]">مرحباً، {user.firstName}</span>
+              <button
+                onClick={() => { onLogout?.(); closeMenu(); }}
+                className="mx-3 border border-[#d8a42b] text-[#d8a42b] px-5 py-2 rounded-full font-bold hover:bg-[#d8a42b] hover:text-white transition cursor-pointer text-sm"
+              >
+                تسجيل الخروج
+              </button>
+            </>
+          ) : (
+            <>
+              {regStatus !== "closed" && (
+                <button
+                  onClick={() => { onRegisterClick?.(); closeMenu(); }}
+                  className="mx-3 bg-[#d8a42b] text-white px-5 py-2 rounded-full font-bold hover:bg-[#c49322] transition cursor-pointer text-sm"
+                >
+                  سجل الآن
+                </button>
+              )}
+              <button
+                onClick={() => { onLoginClick?.(); closeMenu(); }}
+                className="mx-3 text-right text-[#0f4357] font-bold hover:text-[#d8a42b] transition cursor-pointer text-sm px-3 py-2"
+              >
+                تسجيل الدخول
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+    )}
+  </div>
+</header>
+);
+}
+
+export default Navbar;
